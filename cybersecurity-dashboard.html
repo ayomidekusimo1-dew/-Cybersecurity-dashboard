@@ -1,0 +1,1839 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1220">
+<title>CyberGuard - Security Dashboard</title>
+
+<style>
+
+/* ==============================
+   1. GENERAL SETTINGS
+================================ */
+
+:root {
+    --bg: #0b1220;
+    --panel: #111c2e;
+    --panel2: #17243a;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --border: #26364e;
+    --blue: #38bdf8;
+    --green: #22c55e;
+    --red: #ef4444;
+    --yellow: #f59e0b;
+    --purple: #a78bfa;
+}
+
+body.light {
+    --bg: #eef3f9;
+    --panel: #ffffff;
+    --panel2: #e7eef7;
+    --text: #172033;
+    --muted: #64748b;
+    --border: #d3deea;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+    transition: background 0.3s, color 0.3s;
+}
+
+button, input {
+    font-family: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+/* ==============================
+   2. MAIN LAYOUT
+================================ */
+
+.dashboard {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 250px;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    padding: 25px 16px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    overflow-y: auto;
+    z-index: 100;
+    transition: transform 0.3s;
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: bold;
+    color: var(--blue);
+    padding: 8px 10px 30px;
+}
+
+.logo span {
+    color: var(--green);
+}
+
+.menu-title {
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    margin: 15px 10px;
+}
+
+.nav-link {
+    display: block;
+    text-decoration: none;
+    color: var(--muted);
+    padding: 13px 12px;
+    border-radius: 8px;
+    margin-bottom: 6px;
+    font-size: 14px;
+    transition: 0.2s;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    background: var(--panel2);
+    color: var(--blue);
+}
+
+.nav-link.active {
+    border-left: 3px solid var(--blue);
+}
+
+.sidebar-bottom {
+    margin-top: 35px;
+    padding: 15px 10px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.main {
+    margin-left: 250px;
+    width: calc(100% - 250px);
+    padding: 25px 30px;
+}
+
+/* ==============================
+   3. TOP BAR
+================================ */
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.topbar h2 {
+    font-size: 23px;
+}
+
+.topbar p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 6px;
+}
+
+.top-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.icon-btn {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 10px 13px;
+    font-size: 17px;
+}
+
+.menu-toggle {
+    display: none;
+}
+
+/* ==============================
+   4. GENERAL COMPONENTS
+================================ */
+
+.section {
+    margin-bottom: 35px;
+    scroll-margin-top: 20px;
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 17px;
+    gap: 10px;
+}
+
+.section-heading h3 {
+    font-size: 18px;
+}
+
+.section-heading p {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+}
+
+.card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 20px;
+    min-width: 0;
+}
+
+.stat-label {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.stat-value {
+    font-size: 28px;
+    font-weight: bold;
+    margin: 12px 0 7px;
+}
+
+.stat-note {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.stat-icon {
+    font-size: 22px;
+    margin-bottom: 12px;
+}
+
+/* ==============================
+   5. SECURITY SCORE
+================================ */
+
+.overview-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 15px;
+}
+
+.score-card {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+
+.score-circle {
+    width: 125px;
+    height: 125px;
+    border-radius: 50%;
+    background: conic-gradient(
+        var(--green) 0deg 288deg,
+        var(--panel2) 288deg 360deg
+    );
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.score-inner {
+    width: 101px;
+    height: 101px;
+    border-radius: 50%;
+    background: var(--panel);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.score-inner strong {
+    font-size: 28px;
+}
+
+.score-inner span {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.score-info h3 {
+    margin-bottom: 9px;
+}
+
+.score-info p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.score-info .score-status {
+    color: var(--green);
+    margin-top: 8px;
+    font-weight: bold;
+}
+
+/* ==============================
+   6. BUTTONS
+================================ */
+
+.btn {
+    padding: 11px 17px;
+    border: none;
+    border-radius: 7px;
+    color: white;
+    background: #0284c7;
+    font-size: 13px;
+    transition: 0.2s;
+}
+
+.btn:hover {
+    opacity: 0.85;
+}
+
+.btn-green {
+    background: #16a34a;
+}
+
+.btn-red {
+    background: #dc2626;
+}
+
+.btn-gray {
+    background: #475569;
+}
+
+.btn-purple {
+    background: #7c3aed;
+}
+
+.btn-small {
+    padding: 8px 12px;
+    font-size: 11px;
+}
+
+/* ==============================
+   7. INPUTS
+================================ */
+
+.field {
+    width: 100%;
+    padding: 13px;
+    margin: 12px 0;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    outline: none;
+    font-size: 14px;
+}
+
+.field:focus {
+    border-color: var(--blue);
+}
+
+.field::placeholder {
+    color: var(--muted);
+}
+
+.tool-card {
+    margin-bottom: 20px;
+}
+
+.tool-description {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+    margin-top: 8px;
+}
+
+.result {
+    margin-top: 18px;
+    background: var(--panel2);
+    border-radius: 9px;
+    padding: 15px;
+    min-height: 55px;
+    font-size: 13px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.result.good {
+    border-left: 4px solid var(--green);
+}
+
+.result.warning {
+    border-left: 4px solid var(--yellow);
+}
+
+.result.danger {
+    border-left: 4px solid var(--red);
+}
+
+.result.info {
+    border-left: 4px solid var(--blue);
+}
+
+/* ==============================
+   8. PASSWORD CHECKER
+================================ */
+
+.password-wrapper {
+    position: relative;
+}
+
+.password-wrapper input {
+    padding-right: 65px;
+}
+
+.show-password {
+    position: absolute;
+    right: 12px;
+    top: 24px;
+    background: transparent;
+    color: var(--blue);
+    border: none;
+    font-size: 12px;
+}
+
+.progress-track {
+    width: 100%;
+    height: 8px;
+    background: var(--panel2);
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 14px 0;
+}
+
+.progress-fill {
+    width: 0%;
+    height: 100%;
+    background: var(--red);
+    transition: 0.3s;
+}
+
+.criteria {
+    margin-top: 15px;
+    display: grid;
+    gap: 10px;
+}
+
+.criteria p {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.criteria .passed {
+    color: var(--green);
+}
+
+/* ==============================
+   9. THREAT MONITOR
+================================ */
+
+.threat-list {
+    display: grid;
+    gap: 12px;
+}
+
+.threat-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px;
+    background: var(--panel2);
+    border-radius: 9px;
+}
+
+.threat-item strong {
+    font-size: 13px;
+}
+
+.threat-item p {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+.status {
+    padding: 6px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+.status.safe {
+    background: #14532d;
+    color: #86efac;
+}
+
+.status.warning {
+    background: #78350f;
+    color: #fde68a;
+}
+
+.status.danger {
+    background: #7f1d1d;
+    color: #fecaca;
+}
+
+/* ==============================
+   10. ACTIVITY LOGS
+================================ */
+
+.log-list {
+    display: grid;
+    gap: 10px;
+}
+
+.log-item {
+    padding: 13px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+}
+
+.log-item p {
+    color: var(--muted);
+    margin-top: 5px;
+}
+
+.empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 20px;
+    font-size: 13px;
+}
+
+/* ==============================
+   11. FOOTER
+================================ */
+
+.footer {
+    border-top: 1px solid var(--border);
+    padding: 20px 0;
+    margin-top: 35px;
+    color: var(--muted);
+    font-size: 11px;
+    text-align: center;
+    line-height: 1.8;
+}
+
+/* ==============================
+   12. RESPONSIVE DESIGN
+================================ */
+
+@media(max-width: 1000px) {
+    .grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .overview-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 700px) {
+
+    .sidebar {
+        transform: translateX(-100%);
+        width: 260px;
+        box-shadow: none;
+    }
+
+    .sidebar.open {
+        transform: translateX(0);
+        box-shadow: 10px 0 30px rgba(0,0,0,0.4);
+    }
+
+    .main {
+        margin-left: 0;
+        width: 100%;
+        padding: 20px 15px;
+    }
+
+    .menu-toggle {
+        display: inline-block;
+    }
+
+    .topbar h2 {
+        font-size: 19px;
+    }
+
+    .grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    .card {
+        padding: 15px;
+    }
+
+    .stat-value {
+        font-size: 23px;
+    }
+
+    .score-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .topbar {
+        align-items: flex-start;
+    }
+}
+
+@media(max-width: 380px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .top-actions {
+        gap: 5px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+<!-- ==============================
+     SIDEBAR
+================================ -->
+
+<aside class="sidebar" id="sidebar">
+
+    <div class="logo">🛡️ Cyber<span>Guard</span></div>
+
+    <p class="menu-title">MAIN MENU</p>
+
+    <a href="#overview" class="nav-link active">🏠 Dashboard</a>
+    <a href="#link-checker" class="nav-link">🔗 Link Checker</a>
+    <a href="#password-checker" class="nav-link">🔐 Password Checker</a>
+    <a href="#threat-monitor" class="nav-link">🚨 Threat Monitor</a>
+    <a href="#activity" class="nav-link">📋 Activity Logs</a>
+
+    <p class="menu-title">SETTINGS</p>
+
+    <a href="#settings" class="nav-link">⚙️ Settings</a>
+
+    <div class="sidebar-bottom">
+        <strong>CYBERGUARD</strong><br>
+        Personal Security Dashboard<br>
+        Version 1.0.0
+    </div>
+
+</aside>
+
+<!-- ==============================
+     MAIN CONTENT
+================================ -->
+
+<main class="main">
+
+<!-- TOP BAR -->
+
+<header class="topbar">
+
+    <div style="display:flex;gap:12px;align-items:center;">
+
+        <button class="icon-btn menu-toggle"
+        onclick="toggleSidebar()">☰</button>
+
+        <div>
+            <h2>Security Dashboard</h2>
+            <p>Monitor your digital security in one place.</p>
+        </div>
+
+    </div>
+
+    <div class="top-actions">
+
+        <button class="icon-btn"
+        onclick="toggleTheme()"
+        id="themeButton">☀️</button>
+
+    </div>
+
+</header>
+
+<!-- ==============================
+     OVERVIEW
+================================ -->
+
+<section class="section" id="overview">
+
+    <div class="section-heading">
+        <div>
+            <h3>Security Overview</h3>
+            <p>Your personal security summary.</p>
+        </div>
+    </div>
+
+    <div class="overview-grid">
+
+        <div class="card score-card">
+
+            <div class="score-circle">
+                <div class="score-inner">
+                    <strong id="securityScore">80</strong>
+                    <span>SECURITY SCORE</span>
+                </div>
+            </div>
+
+            <div class="score-info">
+                <h3>Your Security Status</h3>
+
+                <p>
+                    Your dashboard gives you an overview
+                    of the checks you have performed.
+                    Complete security checks and stay alert.
+                </p>
+
+                <p class="score-status" id="scoreStatus">
+                    ● Good security awareness
+                </p>
+            </div>
+
+        </div>
+
+        <div class="card">
+
+            <h3 style="margin-bottom:15px;">
+                Quick Security Tips
+            </h3>
+
+            <p class="tool-description">
+                🔐 Use unique passwords for important accounts.
+            </p>
+
+            <p class="tool-description">
+                🔗 Check unfamiliar links before opening them.
+            </p>
+
+            <p class="tool-description">
+                🛡️ Enable two-factor authentication where available.
+            </p>
+
+            <p class="tool-description">
+                📱 Keep your apps and phone updated.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- STATISTICS -->
+
+<section class="section">
+
+    <div class="section-heading">
+        <div>
+            <h3>Security Statistics</h3>
+            <p>Your activity on this dashboard.</p>
+        </div>
+    </div>
+
+    <div class="grid">
+
+        <div class="card">
+            <div class="stat-icon">🔗</div>
+            <p class="stat-label">Links Checked</p>
+            <div class="stat-value" id="linksCount">0</div>
+            <p class="stat-note">Total link checks</p>
+        </div>
+
+        <div class="card">
+            <div class="stat-icon">🔐</div>
+            <p class="stat-label">Passwords Checked</p>
+            <div class="stat-value" id="passwordCount">0</div>
+            <p class="stat-note">Total password checks</p>
+        </div>
+
+        <div class="card">
+            <div class="stat-icon">⚠️</div>
+            <p class="stat-label">Warnings Found</p>
+            <div class="stat-value" id="warningsCount">0</div>
+            <p class="stat-note">Checks with warnings</p>
+        </div>
+
+        <div class="card">
+            <div class="stat-icon">✅</div>
+            <p class="stat-label">No Warnings</p>
+            <div class="stat-value" id="safeCount">0</div>
+            <p class="stat-note">Checks without obvious warnings</p>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ==============================
+     LINK SAFETY CHECKER
+================================ -->
+
+<section class="section" id="link-checker">
+
+    <div class="section-heading">
+        <div>
+            <h3>🔗 Link Safety Checker</h3>
+            <p>Inspect a URL for common warning signs.</p>
+        </div>
+    </div>
+
+    <div class="card tool-card">
+
+        <h3>Basic Link Security Scanner</h3>
+
+        <p class="tool-description">
+            Paste a website link below. CyberGuard
+            will inspect it for common suspicious patterns.
+        </p>
+
+        <input
+            type="text"
+            id="linkInput"
+            class="field"
+            placeholder="https://example.com"
+            autocomplete="off"
+        >
+
+        <button class="btn" onclick="checkLink()">
+            Check Link
+        </button>
+
+        <button class="btn btn-gray" onclick="clearLink()">
+            Clear
+        </button>
+
+        <div class="result info" id="linkResult"
+        aria-live="polite">
+            Your link analysis will appear here.
+        </div>
+
+        <p class="tool-description">
+            Note: This is a basic local checker, not a
+            real-time website reputation service.
+        </p>
+
+    </div>
+
+</section>
+
+<!-- ==============================
+     PASSWORD CHECKER
+================================ -->
+
+<section class="section" id="password-checker">
+
+    <div class="section-heading">
+        <div>
+            <h3>🔐 Password Security Checker</h3>
+            <p>Learn whether a password meets common strength criteria.</p>
+        </div>
+    </div>
+
+    <div class="card tool-card">
+
+        <h3>Password Strength Analysis</h3>
+
+        <p class="tool-description">
+            Enter a password to check its general strength.
+            Your password is checked locally in this page.
+        </p>
+
+        <div class="password-wrapper">
+
+            <input
+                type="password"
+                id="passwordInput"
+                class="field"
+                placeholder="Enter a password"
+                autocomplete="off"
+            >
+
+            <button class="show-password"
+            onclick="togglePassword()"
+            id="showButton">
+                Show
+            </button>
+
+        </div>
+
+        <button class="btn btn-green"
+        onclick="checkPassword()">
+            Check Password
+        </button>
+
+        <button class="btn btn-gray"
+        onclick="clearPassword()">
+            Clear
+        </button>
+
+        <div class="progress-track">
+            <div class="progress-fill"
+            id="passwordProgress"></div>
+        </div>
+
+        <h3 id="passwordStrength"
+        style="font-size:14px;">
+            Strength: Not checked
+        </h3>
+
+        <div class="criteria">
+
+            <p id="lengthCheck">○ At least 12 characters</p>
+
+            <p id="upperCheck">○ Contains uppercase letters</p>
+
+            <p id="lowerCheck">○ Contains lowercase letters</p>
+
+            <p id="numberCheck">○ Contains numbers</p>
+
+            <p id="symbolCheck">○ Contains special characters</p>
+
+        </div>
+
+        <div class="result info" id="passwordResult"
+        aria-live="polite">
+            Your password analysis will appear here.
+        </div>
+
+        <p class="tool-description">
+            For privacy, this checker does not send or save
+            your password. Avoid entering your real account
+            password into demonstration tools.
+        </p>
+
+    </div>
+
+</section>
+
+<!-- ==============================
+     THREAT MONITOR
+================================ -->
+
+<section class="section" id="threat-monitor">
+
+    <div class="section-heading">
+
+        <div>
+            <h3>🚨 Threat Monitor</h3>
+            <p>Example security alerts and awareness notices.</p>
+        </div>
+
+        <span class="status warning">DEMO DATA</span>
+
+    </div>
+
+    <div class="card">
+
+        <div class="threat-list">
+
+            <div class="threat-item">
+
+                <div>
+                    <strong>Suspicious Link Awareness</strong>
+                    <p>Be careful with unexpected website links.</p>
+                </div>
+
+                <span class="status warning">CAUTION</span>
+
+            </div>
+
+            <div class="threat-item">
+
+                <div>
+                    <strong>Password Security</strong>
+                    <p>Use unique passwords for different accounts.</p>
+                </div>
+
+                <span class="status safe">ADVICE</span>
+
+            </div>
+
+            <div class="threat-item">
+
+                <div>
+                    <strong>Software Updates</strong>
+                    <p>Install official updates when available.</p>
+                </div>
+
+                <span class="status safe">ADVICE</span>
+
+            </div>
+
+            <div class="threat-item">
+
+                <div>
+                    <strong>Unknown Attachments</strong>
+                    <p>Do not open unexpected attachments.</p>
+                </div>
+
+                <span class="status danger">ALERT</span>
+
+            </div>
+
+        </div>
+
+        <p class="tool-description">
+            These are educational sample alerts.
+            This dashboard does not monitor your phone,
+            network or the internet in real time.
+        </p>
+
+    </div>
+
+</section>
+
+<!-- ==============================
+     ACTIVITY LOGS
+================================ -->
+
+<section class="section" id="activity">
+
+    <div class="section-heading">
+
+        <div>
+            <h3>📋 Activity Logs</h3>
+            <p>Recent checks performed during this session.</p>
+        </div>
+
+        <button class="btn btn-red btn-small"
+        onclick="clearLogs()">
+            Clear Logs
+        </button>
+
+    </div>
+
+    <div class="card">
+
+        <div class="log-list" id="activityLogs">
+
+            <div class="empty">
+                No activity yet. Start by checking a link.
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ==============================
+     SETTINGS
+================================ -->
+
+<section class="section" id="settings">
+
+    <div class="section-heading">
+        <div>
+            <h3>⚙️ Settings</h3>
+            <p>Manage your dashboard appearance.</p>
+        </div>
+    </div>
+
+    <div class="card">
+
+        <h3>Appearance</h3>
+
+        <p class="tool-description">
+            Switch between dark and light display modes.
+        </p>
+
+        <button class="btn"
+        onclick="toggleTheme()">
+            Change Theme
+        </button>
+
+    </div>
+
+</section>
+
+<!-- FOOTER -->
+
+<footer class="footer">
+
+    <strong>🛡️ CyberGuard Security Dashboard</strong>
+
+    <p>Built for security awareness and learning.</p>
+
+    <p>Version 1.0.0 | HTML, CSS and JavaScript</p>
+
+    <p>
+        Always verify important security warnings
+        using trusted security services.
+    </p>
+
+</footer>
+
+</main>
+</div>
+
+<!-- ==============================
+     JAVASCRIPT
+================================ -->
+
+<script>
+
+/* ==============================
+   1. DASHBOARD DATA
+================================ */
+
+let linksChecked = 0;
+let passwordsChecked = 0;
+let warningsFound = 0;
+let safeChecks = 0;
+
+let activityHistory = [];
+
+/* ==============================
+   2. DASHBOARD STATISTICS
+================================ */
+
+function updateStatistics() {
+
+    document.getElementById("linksCount").textContent =
+        linksChecked;
+
+    document.getElementById("passwordCount").textContent =
+        passwordsChecked;
+
+    document.getElementById("warningsCount").textContent =
+        warningsFound;
+
+    document.getElementById("safeCount").textContent =
+        safeChecks;
+
+    let score = 80;
+
+    score -= Math.min(warningsFound * 3, 40);
+
+    score = Math.max(0, Math.min(100, score));
+
+    document.getElementById("securityScore").textContent =
+        score;
+
+    let circle = document.querySelector(".score-circle");
+
+    let color = score >= 70
+        ? "var(--green)"
+        : score >= 40
+        ? "var(--yellow)"
+        : "var(--red)";
+
+    circle.style.background =
+        `conic-gradient(${color} ${score * 3.6}deg, var(--panel2) 0deg)`;
+
+    let status = document.getElementById("scoreStatus");
+
+    if (score >= 70) {
+        status.textContent = "● Good security awareness";
+        status.style.color = "var(--green)";
+    } else if (score >= 40) {
+        status.textContent = "● Review your security warnings";
+        status.style.color = "var(--yellow)";
+    } else {
+        status.textContent = "● Pay attention to your security checks";
+        status.style.color = "var(--red)";
+    }
+}
+
+/* ==============================
+   3. ACTIVITY LOG SYSTEM
+================================ */
+
+function addLog(title, description, type) {
+
+    let now = new Date();
+
+    let time = now.toLocaleTimeString();
+
+    let date = now.toLocaleDateString();
+
+    activityHistory.unshift({
+        title: title,
+        description: description,
+        type: type,
+        time: time,
+        date: date
+    });
+
+    if (activityHistory.length > 30) {
+        activityHistory.pop();
+    }
+
+    displayLogs();
+}
+
+function displayLogs() {
+
+    let container =
+        document.getElementById("activityLogs");
+
+    container.replaceChildren();
+
+    if (activityHistory.length === 0) {
+
+        let empty = document.createElement("div");
+
+        empty.className = "empty";
+
+        empty.textContent =
+            "No activity yet. Start by checking a link.";
+
+        container.appendChild(empty);
+
+        return;
+    }
+
+    activityHistory.forEach(item => {
+
+        let entry = document.createElement("div");
+
+        entry.className = "log-item";
+
+        let left = document.createElement("div");
+
+        let title = document.createElement("strong");
+
+        title.textContent = item.title;
+
+        let description = document.createElement("p");
+
+        description.textContent = item.description;
+
+        left.appendChild(title);
+        left.appendChild(description);
+
+        let right = document.createElement("div");
+
+        right.style.textAlign = "right";
+
+        let badge = document.createElement("span");
+
+        badge.className = "status " + item.type;
+
+        badge.textContent = item.type.toUpperCase();
+
+        let time = document.createElement("p");
+
+        time.textContent = item.time;
+
+        right.appendChild(badge);
+        right.appendChild(time);
+
+        entry.appendChild(left);
+        entry.appendChild(right);
+
+        container.appendChild(entry);
+
+    });
+}
+
+function clearLogs() {
+
+    activityHistory = [];
+
+    displayLogs();
+
+}
+
+/* ==============================
+   4. LINK SAFETY CHECKER
+================================ */
+
+function checkLink() {
+
+    let link = document
+        .getElementById("linkInput")
+        .value.trim();
+
+    let result =
+        document.getElementById("linkResult");
+
+    if (link === "") {
+
+        showLinkResult(
+            "Please enter a link first.",
+            "warning"
+        );
+
+        return;
+    }
+
+    let parsedURL;
+
+    try {
+
+        parsedURL = new URL(link);
+
+    } catch (error) {
+
+        linksChecked++;
+        warningsFound++;
+
+        showLinkResult(
+            "INVALID URL: Please enter a properly formatted web address.",
+            "danger"
+        );
+
+        updateStatistics();
+
+        addLog(
+            "Invalid Link",
+            "The entered address could not be parsed.",
+            "danger"
+        );
+
+        return;
+    }
+
+    if (
+        parsedURL.protocol !== "http:" &&
+        parsedURL.protocol !== "https:"
+    ) {
+
+        linksChecked++;
+        warningsFound++;
+
+        showLinkResult(
+            "HIGH RISK: Only HTTP and HTTPS website links are accepted.",
+            "danger"
+        );
+
+        updateStatistics();
+
+        addLog(
+            "Unsupported Link",
+            "The link uses an unsupported protocol.",
+            "danger"
+        );
+
+        return;
+    }
+
+    linksChecked++;
+
+    const hostname =
+        parsedURL.hostname.toLowerCase();
+
+    let warnings = [];
+
+    /* HTTP CHECK */
+
+    if (parsedURL.protocol === "http:") {
+
+        warnings.push(
+            "This website uses HTTP instead of HTTPS."
+        );
+
+    }
+
+    /* EMBEDDED CREDENTIALS */
+
+    if (
+        parsedURL.username ||
+        parsedURL.password
+    ) {
+
+        warnings.push(
+            "The URL contains embedded login credentials."
+        );
+
+    }
+
+    /* TRUSTED DOMAIN LIST */
+
+    const trustedDomains = [
+        "konami.net"
+    ];
+
+    const isTrusted = trustedDomains.some(domain =>
+        hostname === domain ||
+        hostname.endsWith("." + domain)
+    );
+
+    /* SHORTENED LINK DETECTION */
+
+    const shortenerDomains = [
+        "bit.ly",
+        "tinyurl.com",
+        "t.co",
+        "is.gd",
+        "cutt.ly",
+        "shorturl.at",
+        "rb.gy"
+    ];
+
+    if (shortenerDomains.includes(hostname)) {
+
+        warnings.push(
+            "This is a shortened link. Its final destination is hidden."
+        );
+
+    }
+
+    /* IP ADDRESS DETECTION */
+
+    const isIPAddress =
+        /^\d{1,3}(\.\d{1,3}){3}$/.test(hostname);
+
+    if (isIPAddress) {
+
+        warnings.push(
+            "The website uses an IP address instead of a normal domain."
+        );
+
+    }
+
+    /* LOOKALIKE DOMAIN DETECTION */
+
+    const suspiciousPatterns = [
+        "g00gle",
+        "faceb00k",
+        "paypa1",
+        "amaz0n",
+        "app1e",
+        "micros0ft"
+    ];
+
+    if (
+        suspiciousPatterns.some(pattern =>
+            hostname.includes(pattern)
+        )
+    ) {
+
+        warnings.push(
+            "Possible lookalike or misspelled domain detected."
+        );
+
+    }
+
+    /* SUBDOMAIN CHECK */
+
+    if (hostname.split(".").length > 4) {
+
+        warnings.push(
+            "The website has an unusually complex subdomain."
+        );
+
+    }
+
+    /* SUSPICIOUS WORDS */
+
+    const suspiciousWords = [
+        "verify-account",
+        "secure-login",
+        "password-reset",
+        "free-gift",
+        "claim-prize",
+        "account-suspended"
+    ];
+
+    if (
+        suspiciousWords.some(word =>
+            parsedURL.href.toLowerCase().includes(word)
+        )
+    ) {
+
+        warnings.push(
+            "The URL contains words sometimes used in deceptive links."
+        );
+
+    }
+
+    /* RESULT DISPLAY */
+
+    if (warnings.length > 0) {
+
+        warningsFound++;
+
+        let message =
+            "WARNING SIGNS DETECTED:\n\n" +
+            warnings.map((item, index) =>
+                (index + 1) + ". " + item
+            ).join("\n");
+
+        if (isTrusted) {
+
+            message +=
+                "\n\nThe domain matches the dashboard's example trusted-domain list, but this does not guarantee safety.";
+
+        }
+
+        showLinkResult(message, "warning");
+
+        addLog(
+            "Link Warning",
+            warnings.length + " warning sign(s) detected.",
+            "warning"
+        );
+
+    } else {
+
+        safeChecks++;
+
+        let message =
+            "NO OBVIOUS WARNING SIGNS FOUND.";
+
+        if (isTrusted) {
+
+            message +=
+                "\n\nRecognised domain: This domain matches the example trusted-domain list.";
+
+        }
+
+        message +=
+            "\n\nThis is not a safety guarantee. Continue to be careful.";
+
+        showLinkResult(message, "good");
+
+        addLog(
+            "Link Checked",
+            "No obvious warning signs were detected.",
+            "safe"
+        );
+
+    }
+
+    updateStatistics();
+
+}
+
+function showLinkResult(message, type) {
+
+    let result =
+        document.getElementById("linkResult");
+
+    result.className = "result " + type;
+
+    result.textContent = message;
+
+}
+
+/* CLEAR LINK */
+
+function clearLink() {
+
+    document.getElementById("linkInput").value = "";
+
+    showLinkResult(
+        "Your link analysis will appear here.",
+        "info"
+    );
+
+}
+
+/* ==============================
+   5. PASSWORD SECURITY CHECKER
+================================ */
+
+function checkPassword() {
+
+    let password =
+        document.getElementById("passwordInput").value;
+
+    let result =
+        document.getElementById("passwordResult");
+
+    if (password === "") {
+
+        result.textContent =
+            "Please enter a password to check.";
+
+        result.className = "result warning";
+
+        return;
+    }
+
+    passwordsChecked++;
+
+    let checks = {
+
+        length: password.length >= 12,
+
+        upper: /[A-Z]/.test(password),
+
+        lower: /[a-z]/.test(password),
+
+        number: /[0-9]/.test(password),
+
+        symbol: /[^A-Za-z0-9]/.test(password)
+
+    };
+
+    updateCriterion(
+        "lengthCheck",
+        checks.length,
+        "At least 12 characters"
+    );
+
+    updateCriterion(
+        "upperCheck",
+        checks.upper,
+        "Contains uppercase letters"
+    );
+
+    updateCriterion(
+        "lowerCheck",
+        checks.lower,
+        "Contains lowercase letters"
+    );
+
+    updateCriterion(
+        "numberCheck",
+        checks.number,
+        "Contains numbers"
+    );
+
+    updateCriterion(
+        "symbolCheck",
+        checks.symbol,
+        "Contains special characters"
+    );
+
+    let score = Object.values(checks)
+        .filter(Boolean).length;
+
+    let percentage = score * 20;
+
+    let progress =
+        document.getElementById("passwordProgress");
+
+    progress.style.width = percentage + "%";
+
+    let strength =
+        document.getElementById("passwordStrength");
+
+    if (score <= 2) {
+
+        strength.textContent =
+            "Strength: Weak";
+
+        progress.style.background =
+            "var(--red)";
+
+        result.className =
+            "result danger";
+
+        result.textContent =
+            "This password does not meet enough of the strength criteria. Consider using a longer, unique passphrase.";
+
+    } else if (score <= 4) {
+
+        strength.textContent =
+            "Strength: Moderate";
+
+        progress.style.background =
+            "var(--yellow)";
+
+        result.className =
+            "result warning";
+
+        result.textContent =
+            "This password meets some criteria. Improve the missing areas and avoid reusing passwords.";
+
+    } else {
+
+        strength.textContent =
+            "Strength: Strong criteria met";
+
+        progress.style.background =
+            "var(--green)";
+
+        result.className =
+            "result good";
+
+        result.textContent =
+            "This password meets all five displayed criteria. This simple check cannot guarantee password security.";
+
+    }
+
+    let logType =
+        score >= 4 ? "safe" : "warning";
+
+    addLog(
+        "Password Checked",
+        "Password strength criteria: " + score + "/5.",
+        logType
+    );
+
+    updateStatistics();
+
+}
+
+function updateCriterion(id, passed, text) {
+
+    let element =
+        document.getElementById(id);
+
+    element.textContent =
+        (passed ? "✓ " : "○ ") + text;
+
+    element.className =
+        passed ? "passed" : "";
+
+}
+
+/* SHOW / HIDE PASSWORD */
+
+function togglePassword() {
+
+    let input =
+        document.getElementById("passwordInput");
+
+    let button =
+        document.getElementById("showButton");
+
+    if (input.type === "password") {
+
+        input.type = "text";
+
+        button.textContent = "Hide";
+
+    } else {
+
+        input.type = "password";
+
+        button.textContent = "Show";
+
+    }
+
+}
+
+/* CLEAR PASSWORD */
+
+function clearPassword() {
+
+    document.getElementById("passwordInput").value = "";
+
+    document.getElementById("passwordProgress").style.width =
+        "0%";
+
+    document.getElementById("passwordStrength").textContent =
+        "Strength: Not checked";
+
+    document.getElementById("passwordResult").textContent =
+        "Your password analysis will appear here.";
+
+    document.getElementById("passwordResult").className =
+        "result info";
+
+    document.getElementById("showButton").textContent =
+        "Show";
+
+    document.getElementById("passwordInput").type =
+        "password";
+
+    updateCriterion("lengthCheck", false, "At least 12 characters");
+    updateCriterion("upperCheck", false, "Contains uppercase letters");
+    updateCriterion("lowerCheck", false, "Contains lowercase letters");
+    updateCriterion("numberCheck", false, "Contains numbers");
+    updateCriterion("symbolCheck", false, "Contains special characters");
+
+}
+
+/* ==============================
+   6. DARK / LIGHT MODE
+================================ */
+
+function toggleTheme() {
+
+    document.body.classList.toggle("light");
+
+    let isLight =
+        document.body.classList.contains("light");
+
+    document.getElementById("themeButton").textContent =
+        isLight ? "🌙" : "☀️";
+
+}
+
+/* ==============================
+   7. MOBILE SIDEBAR
+================================ */
+
+function toggleSidebar() {
+
+    document.getElementById("sidebar")
+        .classList.toggle("open");
+
+}
+
+/* CLOSE SIDEBAR AFTER NAVIGATION */
+
+document.querySelectorAll(".nav-link").forEach(link => {
+
+    link.addEventListener("click", function() {
+
+        document.querySelectorAll(".nav-link")
+            .forEach(item =>
+                item.classList.remove("active")
+            );
+
+        this.classList.add("active");
+
+        document.getElementById("sidebar")
+            .classList.remove("open");
+
+    });
+
+});
+
+/* ==============================
+   8. INITIALIZE DASHBOARD
+================================ */
+
+updateStatistics();
+
+displayLogs();
+
+</script>
+
+</body>
+</html>
